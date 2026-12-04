@@ -71,8 +71,10 @@ est la seule chose à faire pour ne plus perdre de demandes.**
 | Teaser vidéo | `data-yt="IDENTIFIANT"` dans la page du spectacle |
 | Textes de l'accueil, comité, contact | `index.html` |
 
-Tant qu'un PDF est absent, le bouton devient « sur demande » et ouvre un
-email : aucun lien mort n'apparaît jamais.
+Tant qu'un PDF est absent, son lien ne s'affiche pas, et une rubrique vide
+(teaser, galerie, calendrier, presse) disparaît de la page : aucun lien mort
+ni « à venir » n'apparaît. Le jour où le fichier ou le contenu arrive, tout
+réapparaît seul.
 
 ## Les fichiers
 

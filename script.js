@@ -124,29 +124,31 @@ if (navToggle && navLinks) {
 /* Chaque .jpg a un .webp de même nom, généré en amont. */
 const versWebp = (src) => src.replace(/\.(jpe?g|png)$/i, '.webp');
 
+// Une rubrique sans contenu n'apparaît pas : pas de « à venir », pas de titre
+// au-dessus du vide. Elle revient seule dès que data.js ou la page la remplit.
+const masquerRubrique = (el) => {
+  const bloc = el.closest('.show-block');
+  if (bloc) bloc.hidden = true; else el.hidden = true;
+};
+
 const visuelBande = (i) => i.image
   ? `<picture>
         <source type="image/webp" srcset="${versWebp(i.image)}" />
         <img src="${i.image}" alt="" aria-hidden="true" loading="lazy" />
       </picture>`
-  : `<div class="photo-todo" aria-hidden="true"><span>Photo à venir</span></div>`;
+  : `<div class="photo-todo" aria-hidden="true"></div>`;
 
 safe('bandes', () => {
   $$('[data-bands]').forEach((el) => {
     const liste = D[el.dataset.bands] || [];
-    if (!liste.length) {
-      el.innerHTML = `<p class="empty">Les spectacles seront bientôt en ligne.
-        <a href="/#contact">Nous contacter</a>.</p>`;
-      return;
-    }
+    if (!liste.length) { el.hidden = true; return; }
     el.innerHTML = liste.map((i) => `
       <a class="creation-band${i.image ? '' : ' no-photo'}" href="/${i.slug}">
         ${visuelBande(i)}
         <div class="creation-inner">
-          <p class="creation-meta">${i.meta || ''}</p>
+          ${i.meta ? `<p class="creation-meta">${i.meta}</p>` : ''}
           <h2>${i.titre}</h2>
           ${i.desc ? `<p class="creation-desc">${i.desc}</p>` : ''}
-          <span class="creation-cta">Voir la page</span>
         </div>
       </a>`).join('');
   });
@@ -171,12 +173,11 @@ safe('à l\'affiche', () => {
              <source type="image/webp" srcset="${versWebp(spec.image)}" />
              <img src="${spec.image}" alt="" aria-hidden="true" />
            </picture>`
-                             : `<div class="photo-todo" aria-hidden="true"><span>Photo à venir</span></div>`}
+                             : `<div class="photo-todo" aria-hidden="true"></div>`}
         <div class="affiche-inner">
           <p class="affiche-date">${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}${p.heure ? ` · ${p.heure}` : ''}</p>
           <h2>${spec ? spec.titre : nomSpectacle(p)}</h2>
           <p class="affiche-lieu">${[p.lieu, p.ville].filter(Boolean).join(' · ')}</p>
-          <span class="affiche-cta">${lien ? 'Découvrir le spectacle' : "Voir l'agenda"}</span>
         </div>
       </a>`;
   }
@@ -278,25 +279,27 @@ const ligneDate = (d, passe = false) => {
 safe('dates à venir', () => {
   const blocFutures = $('[data-dates="futures"]');
   if (!blocFutures) return;
-  blocFutures.innerHTML = aVenir.length
-    ? aVenir.map((d) => ligneDate(d)).join('')
-    : `<div class="dates-empty">
-         <p class="dates-empty-title">Dates en cours de programmation</p>
-         <p class="dates-empty-text">La compagnie se déplace en salle comme en espace public, en Suisse et ailleurs.
-            Pour organiser une représentation, écrivez-nous.</p>
-         <div class="dates-empty-actions">
-           <a href="/#contact" class="btn btn-solid">Nous contacter</a>
-           <a href="/creations" class="btn btn-line">Voir les créations</a>
-         </div>
-       </div>`;
+  if (!aVenir.length) {
+    blocFutures.hidden = true;
+    const titre = blocFutures.previousElementSibling;
+    if (titre) titre.hidden = true;
+    // « Dates passées » devient le premier titre : plus de filet au-dessus.
+    $('.agenda-h2-past')?.classList.add('agenda-h2-seul');
+    return;
+  }
+  blocFutures.innerHTML = aVenir.map((d) => ligneDate(d)).join('');
 });
 
 safe('dates passées', () => {
   const blocPassees = $('[data-dates="passees"]');
   if (!blocPassees) return;
-  blocPassees.innerHTML = passees.length
-    ? passees.map((d) => ligneDate(d, true)).join('')
-    : `<p class="empty">Aucune date passée enregistrée pour l'instant.</p>`;
+  if (!passees.length) {
+    blocPassees.hidden = true;
+    const titre = blocPassees.previousElementSibling;
+    if (titre) titre.hidden = true;
+    return;
+  }
+  blocPassees.innerHTML = passees.map((d) => ligneDate(d, true)).join('');
 });
 
 /* ==== calendrier d'un spectacle ==== */
@@ -307,16 +310,15 @@ $$('[data-calendrier]').forEach((el) => {
   const parAnnee = {};
   list.forEach((d) => { (parAnnee[d.date.slice(0, 4)] ||= []).push(d); });
   const annees = Object.keys(parAnnee).sort((a, b) => b.localeCompare(a));
+  if (!annees.length) { masquerRubrique(el); return; }
 
-  el.innerHTML = (annees.length
-    ? annees.map((an) => `
+  el.innerHTML = annees.map((an) => `
         <div class="year-row">
           <p class="year">${an}</p>
           <ul class="year-dates">
             ${parAnnee[an].map((d) => `<li>${quandCourt(d)}${d.heure ? `, ${d.heure}` : ''}&nbsp;: ${[d.lieu, d.ville].filter(Boolean).join(', ')}</li>`).join('')}
           </ul>
         </div>`).join('')
-    : `<p class="empty">Les dates passées seront listées ici.</p>`)
     + `<p class="block-more">Toutes les dates sont sur la page <a href="/agenda">Agenda</a>.</p>`;
 });
 });
@@ -324,32 +326,6 @@ $$('[data-calendrier]').forEach((el) => {
 /* ============================================================
    HERO
    ============================================================ */
-$$('[data-split]').forEach((el) => {
-  const mot = el.textContent.trim();
-  el.setAttribute('aria-label', mot);
-  el.textContent = '';
-  [...mot].forEach((c, i) => {
-    const s = document.createElement('span');
-    s.className = 'ch'; s.textContent = c;
-    s.style.setProperty('--i', i);
-    s.setAttribute('aria-hidden', 'true');
-    el.appendChild(s);
-  });
-});
-
-/* [data-reveal] démarre à opacity 0 : tant que l'élément n'est pas observé,
-   il reste invisible, mais cliquable, ce qui donne une section vide où il
-   se passe quand même quelque chose. Tout ce qui est rendu depuis data.js
-   arrive après ce point, d'où `revele()`, à rappeler après chaque rendu. */
-let revele = (els) => els.forEach((el) => el.classList.add('is-in'));
-if (!reduced && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-  revele = (els) => els.forEach((el) => io.observe(el));
-}
-revele($$('[data-reveal]'));
-
 // parallaxe : appliquée au conteneur pour que le nez suive l'image
 const heroMedia = $('.hero-media');
 if (heroMedia && !reduced) {
@@ -573,13 +549,12 @@ const attr = (s) => String(s ?? '')
 
 safe('galerie du spectacle', () => {
   $$('[data-galerie]').forEach((el) => {
-    const cats = (D.galeries || {})[el.dataset.galerie] || [];
-    if (!cats.length) { el.innerHTML = '<p class="empty">Photos à venir.</p>'; return; }
+    const cats = ((D.galeries || {})[el.dataset.galerie] || []).filter((c) => (c.photos || []).length);
+    if (!cats.length) { masquerRubrique(el); return; }
 
     el.innerHTML = cats.map((cat) => {
       const photos = cat.photos || [];
-      const corps = photos.length
-        ? `<div class="gal-grid">${photos.map((p) => `
+      const corps = `<div class="gal-grid">${photos.map((p) => `
              <figure class="gal-item">
                <button type="button" class="g-btn" data-full="${attr(p.src)}">
                  <picture>
@@ -588,8 +563,7 @@ safe('galerie du spectacle', () => {
                  </picture>
                  <span class="g-zoom" aria-hidden="true"></span>
                </button>
-             </figure>`).join('')}</div>`
-        : '<p class="empty">Photos à venir.</p>';
+             </figure>`).join('')}</div>`;
       // Sans titre, la galerie s'affiche d'un bloc, sans sous-catégorie.
       return `<div class="gal-cat">
                 ${cat.titre ? `<p class="gal-cat-titre">${cat.titre}</p>` : ''}
@@ -607,7 +581,7 @@ safe('galerie du spectacle', () => {
 safe('presse', () => {
   $$('[data-presse]').forEach((el) => {
     const articles = (D.presse || {})[el.dataset.presse] || [];
-    if (!articles.length) { el.innerHTML = '<p class="empty">Revue de presse à venir.</p>'; return; }
+    if (!articles.length) { masquerRubrique(el); return; }
 
     el.innerHTML = articles.map((a) => {
       const source = [a.media, a.auteur, a.date].filter(Boolean).join(' · ');
@@ -707,13 +681,13 @@ safe('albums', () => {
     .map((a) => ({ ...a, photos: photosDe(a.cle) }))
     .filter((a) => a.photos.length);          // un album vide ne s'affiche pas
 
-  if (!albums.length) { el.innerHTML = '<p class="empty">Photos à venir.</p>'; return; }
+  if (!albums.length) { (el.closest('section') || el).hidden = true; return; }
 
   el.innerHTML = albums.map((a, i) => {
     // À défaut de `couverture`, la première photo de l'album fait l'affaire.
     const couv = a.couverture || a.photos[0].src;
     const n = a.photos.length;
-    return `<figure class="album" data-reveal>
+    return `<figure class="album">
               <button type="button" class="album-btn" data-album="${i}"
                       aria-label="${attr(a.titre)}, ${n} photo${n > 1 ? 's' : ''}">
                 <picture>
@@ -729,8 +703,6 @@ safe('albums', () => {
   el.querySelectorAll('.album-btn').forEach((b) => {
     b.addEventListener('click', () => ouvrirAlbum(albums[+b.dataset.album].photos));
   });
-  // Les cartes viennent d'être créées : sans ceci elles restent à opacity 0.
-  revele([...el.querySelectorAll('[data-reveal]')]);
 });
 
 /* ============================================================
@@ -738,7 +710,7 @@ safe('albums', () => {
    ============================================================ */
 $$('[data-video]').forEach((box) => {
   const id = (box.dataset.yt || '').trim();
-  if (!id) { box.innerHTML = '<p class="video-empty">Teaser à venir.</p>'; return; }
+  if (!id) { masquerRubrique(box); return; }
   const vignette = document.createElement('img');
   vignette.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
   vignette.alt = ''; vignette.loading = 'lazy';
@@ -761,10 +733,15 @@ $$('[data-video]').forEach((box) => {
    ============================================================ */
 $$('[data-doc]').forEach(async (a) => {
   try { if ((await fetch(a.getAttribute('href'), { method: 'HEAD' })).ok) return; } catch (_) {}
-  const label = a.textContent.trim();
-  a.setAttribute('href', 'mailto:contact@cieclouks.ch?subject=' + encodeURIComponent(`Demande : ${label}`));
-  a.setAttribute('title', `${label} disponible sur demande`);
-  a.textContent = `${label} sur demande`;
+  const groupe = a.parentElement;
+  a.hidden = true;
+  if (groupe && !groupe.querySelector('a:not([hidden])')) {
+    groupe.hidden = true;
+    // Un « En bref » qui ne contenait que ces liens disparaît avec eux.
+    const corps = groupe.parentElement;
+    const reste = [...(corps?.children || [])].some((c) => !c.hidden);
+    if (corps && !reste) masquerRubrique(corps);
+  }
 });
 
 /* ============================================================

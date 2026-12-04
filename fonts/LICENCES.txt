@@ -1,9 +1,5 @@
-Les polices auto-hébergées de ce site sont sous licence SIL Open Font
+La police auto-hébergée de ce site est sous licence SIL Open Font
 License 1.1, qui demande que ce texte accompagne les fichiers.
-
-Bodoni Moda (fonts/bodoni-moda-*.woff2)
-  Copyright 2020 The Bodoni Moda Project Authors
-  https://github.com/indestructible-type/Bodoni
 
 Jost* (fonts/jost-*.woff2)
   Copyright 2020 The Jost Project Authors

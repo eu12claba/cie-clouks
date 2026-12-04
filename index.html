@@ -6,7 +6,7 @@
   <title>Cie Clouks · Théâtre physique &amp; musical</title>
   <meta name="description" content="Cie Clouks, compagnie de théâtre physique et musical nourrie par le clown, le jeu masqué et le bouffon. Genève / Suisse." />
   <meta name="keywords" content="théâtre physique, clown, bouffon, jeu masqué, compagnie théâtre, Genève, Suisse, Clara Urio, Sortez les mouchoirs" />
-  <meta name="theme-color" content="#0E0D0A" />
+  <meta name="theme-color" content="#111111" />
   <meta property="og:title" content="Cie Clouks · Théâtre physique & musical" />
   <meta property="og:description" content="Compagnie de théâtre physique et musical nourrie par le clown, le jeu masqué et le bouffon. Genève / Suisse." />
   <meta property="og:type" content="website" />
@@ -21,8 +21,7 @@
   <link rel="preload" as="image" type="image/webp" fetchpriority="high"
         imagesrcset="images/clara-loge-480.webp 480w, images/clara-loge-960.webp 960w, images/clara-loge-1035.webp 1035w"
         imagesizes="100vw" />
-  <link rel="preload" href="fonts/bodoni-moda-normal-400-700-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/jost-normal-300-500-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/jost-normal-300-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="style.css" />
   <script type="application/ld+json">
@@ -105,24 +104,17 @@
     <div class="hero-scrim"></div>
 
     <div class="hero-inner">
+      <!-- Le nom de la compagnie est le logo dessiné par Clara, en blanc. -->
       <h1 class="hero-title">
-        <span class="hero-cie">Cie</span>
-        <span class="hero-word" data-split>Clouks</span>
+        <img class="hero-logo" src="images/logo-clouks-clair.png" width="760" height="861" alt="Cie Clouks" fetchpriority="high" />
       </h1>
-      <div class="hero-foot">
-        <div class="hero-actions">
-          <a href="/creations" class="btn btn-solid">Les créations</a>
-          <a href="#contact" class="btn btn-ghost">Nous contacter</a>
-        </div>
+      <div class="hero-actions">
+        <a href="/creations">Les créations</a>
+        <a href="#contact">Contact</a>
       </div>
     </div>
 
-    <a href="#affiche" class="hero-scroll" aria-label="Défiler vers le contenu">
-      <span class="hero-scroll-line" aria-hidden="true"></span>
-      <span class="hero-scroll-txt">Défiler</span>
-    </a>
   </header>
-
 
   <main>
 
@@ -133,12 +125,12 @@
   <section id="compagnie">
     <div class="wrap">
       <p class="label">La Compagnie</p>
-      <blockquote class="statement" data-reveal>
+      <blockquote class="statement">
         «&nbsp;Clouks&nbsp;», c'est le <em>gloups</em> du vide et du doute, le <em>clac</em> de la précision et de l'élan, et le tout sans signification précise, car dans les créations de cette jeune compagnie le corps parle avant les mots, et une interjection suffit parfois à créer du sens.
       </blockquote>
 
       <div class="compagnie-grid">
-        <div class="compagnie-text" data-reveal>
+        <div class="compagnie-text">
           <!-- Pas de titre ici : la citation en grand au-dessus ouvre déjà la
                section, et le label « La Compagnie » la nomme. -->
           <p>
@@ -151,14 +143,14 @@
             Un théâtre engagé, un brin absurde, poétique et vivant, pensé pour rassembler, créer des émotions, évoquer des situations et ébranler certaines certitudes.
           </p>
         </div>
-        <figure class="compagnie-fig is-logo" data-reveal>
+        <figure class="compagnie-fig is-logo">
           <img src="images/logo-clouks-noir.png" width="760" height="861" loading="lazy" decoding="async" alt="" />
         </figure>
       </div>
 
       <!-- Artiste récurrente -->
       <div class="membre" id="equipe">
-        <figure class="membre-photo" data-reveal>
+        <figure class="membre-photo">
           <picture>
             <!-- La colonne fait 330px au-dessus de 1000px, et .membre-photo est
                  plafonnée à 340px en dessous : la taille réelle ne dépasse
@@ -168,7 +160,7 @@
             <img src="images/clara-portrait.jpg" width="1067" height="1600" loading="lazy" alt="" />
           </picture>
         </figure>
-        <div class="membre-bio" data-reveal>
+        <div class="membre-bio">
           <p class="sub-label">Artiste récurrente</p>
           <h2>Clara Urio</h2>
           <p class="membre-role">Jeu &amp; Écriture</p>
@@ -185,7 +177,7 @@
             Musicienne dès l'enfance, Clara a étudié le violon au Conservatoire de Genève, la rythmique et l'improvisation à l'Institut Jaques-Dalcroze, et le violon-jazz au Conservatoire de Neuchâtel. Ce bagage nourrit ses collaborations scéniques, notamment dans <em>Hapax ou la Comparution immédiate</em> (Festival de la Bâtie 2025), où elle est à la fois musicienne et comédienne. Son travail mêle ainsi théâtre et musique, dans une recherche clownesque du jeu.
           </p>
 
-          <div class="comite" data-reveal>
+          <div class="comite">
             <p class="sub-label">Le comité</p>
             <ul class="comite-list">
               <li><span class="comite-nom">Éléonore Gür</span><span class="comite-role">Présidente</span></li>
@@ -205,7 +197,6 @@
   <section id="galerie">
     <div class="wrap">
       <p class="label">Galerie</p>
-      <h2 class="galerie-h2" data-reveal>Sur scène<br />et dans la rue</h2>
     </div>
     <!-- Les albums et leur contenu se règlent dans data.js -> albums / galeries -->
     <div class="albums" data-albums></div>
@@ -216,8 +207,8 @@
     <div class="wrap">
       <p class="label label-light">Contact</p>
       <div class="contact-grid">
-        <div class="contact-text" data-reveal>
-          <img class="contact-logo" src="images/logo-clouks.png" width="305" height="380" alt="" loading="lazy" decoding="async" />
+        <div class="contact-text">
+          <img class="contact-logo" src="images/logo-clouks-clair.png" width="760" height="861" alt="" loading="lazy" decoding="async" />
           <h2 class="contact-nom">Cie Clouks</h2>
           <address class="contact-adresse">
             rue de Vermont 17<br />
@@ -242,7 +233,7 @@
           </ul>
         </div>
 
-        <div class="contact-form" data-reveal>
+        <div class="contact-form">
           <form id="contactForm" novalidate>
             <label>
               <span>Votre nom</span>
@@ -259,7 +250,7 @@
             <!-- Piège à robots : invisible et jamais rempli par un humain. -->
             <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <button type="submit" class="btn btn-solid btn-full">Envoyer le message</button>
-            <p class="form-note" id="formNote" role="status" aria-live="polite">Le formulaire ouvre votre logiciel de messagerie avec le message pré-rempli.</p>
+            <p class="form-note" id="formNote" role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
@@ -271,7 +262,7 @@
   <!-- FOOTER -->
   <footer>
     <div class="wrap">
-      <img class="footer-logo" src="images/logo-clouks.png" width="305" height="380" alt="" loading="lazy" decoding="async" />
+      <img class="footer-logo" src="images/logo-clouks-clair.png" width="760" height="861" alt="" loading="lazy" decoding="async" />
       <div class="footer-row">
         <nav class="footer-nav" aria-label="Pied de page">
           <a href="/#compagnie">La Compagnie</a>
